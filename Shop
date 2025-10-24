@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فروشگاه لباس من</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🛍️ فروشگاه لباس من</h1>
+    <div class="cart-icon" id="cart-btn">🛒 <span id="cart-count">0</span></div>
+  </header>
+
+  <main>
+    <section class="products">
+      <div class="product">
+        <img src="https://via.placeholder.com/200x200" alt="تی‌شرت سفید">
+        <h3>تی‌شرت سفید</h3>
+        <p>150,000 تومان</p>
+        <button onclick="addToCart('تی‌شرت سفید', 150000)">افزودن به سبد</button>
+      </div>
+
+      <div class="product">
+        <img src="https://via.placeholder.com/200x200" alt="شلوار جین">
+        <h3>شلوار جین</h3>
+        <p>320,000 تومان</p>
+        <button onclick="addToCart('شلوار جین', 320000)">افزودن به سبد</button>
+      </div>
+
+      <div class="product">
+        <img src="https://via.placeholder.com/200x200" alt="هودی مشکی">
+        <h3>هودی مشکی</h3>
+        <p>480,000 تومان</p>
+        <button onclick="addToCart('هودی مشکی', 480000)">افزودن به سبد</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- پنجره سبد خرید -->
+  <div id="cart-modal" class="cart-modal">
+    <div class="cart-content">
+      <span id="close-cart" class="close">&times;</span>
+      <h2>سبد خرید</h2>
+      <ul id="cart-items"></ul>
+      <p id="cart-total">جمع کل: 0 تومان</p>
+      <button id="clear-cart">پاک کردن سبد</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 ساخته‌شده با ❤️ توسط شما</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&display=swap');
+
+body {
+  font-family: "Vazirmatn", sans-serif;
+  direction: rtl;
+  margin: 0;
+  background: #f8f8f8;
+  color: #333;
+}
+
+header {
+  background: #0078d4;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 25px;
+}
+
+h1 {
+  font-size: 1.4rem;
+}
+
+.cart-icon {
+  background: #fff;
+  color: #0078d4;
+  padding: 8px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  padding: 30px;
+}
+
+.product {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  padding: 15px;
+  transition: transform 0.2s;
+}
+
+.product:hover {
+  transform: translateY(-4px);
+}
+
+.product img {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.product h3 {
+  margin: 10px 0 5px;
+}
+
+button {
+  background: #0078d4;
+  border: none;
+  color: white;
+  padding: 8px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #005ea8;
+}
+
+/* --- سبد خرید --- */
+.cart-modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5);
+}
+
+.cart-content {
+  background: white;
+  width: 90%;
+  max-width: 400px;
+  margin: 100px auto;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: right;
+}
+
+.cart-content h2 {
+  color: #0078d4;
+}
+
+.cart-content ul {
+  list-style: none;
+  padding: 0;
+}
+
+.cart-content li {
+  border-bottom: 1px solid #eee;
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+.close {
+  float: left;
+  font-size: 24px;
+  cursor: pointer;
+  color: #555;
+}
+
+footer {
+  background: #fff;
+  text-align: center;
+  padding: 15px;
+  border-top: 1px solid #ddd;
+  font-size: 0.9em;
+}
+let cart = [];
+const cartModal = document.getElementById("cart-modal");
+const cartBtn = document.getElementById("cart-btn");
+const closeCart = document.getElementById("close-cart");
+const cartItems = document.getElementById("cart-items");
+const cartTotal = document.getElementById("cart-total");
+const cartCount = document.getElementById("cart-count");
+const clearCartBtn = document.getElementById("clear-cart");
+
+function addToCart(name, price) {
+  const existingItem = cart.find(item => item.name === name);
+  if (existingItem) {
+    existingItem.qty++;
+  } else {
+    cart.push({ name, price, qty: 1 });
+  }
+  updateCart();
+}
+
+function updateCart() {
+  cartItems.innerHTML = "";
+  let total = 0;
+  cart.forEach(item => {
+    total += item.price * item.qty;
+    const li = document.createElement("li");
+    li.textContent = `${item.name} × ${item.qty} — ${item.price * item.qty} تومان`;
+    cartItems.appendChild(li);
+  });
+  cartTotal.textContent = `جمع کل: ${total.toLocaleString()} تومان`;
+  cartCount.textContent = cart.reduce((a, b) => a + b.qty, 0);
+}
+
+cartBtn.addEventListener("click", () => cartModal.style.display = "block");
+closeCart.addEventListener("click", () => cartModal.style.display = "none");
+clearCartBtn.addEventListener("click", () => {
+  cart = [];
+  updateCart();
+});
+window.addEventListener("click", e => {
+  if (e.target === cartModal) cartModal.style.display = "none";
+});
